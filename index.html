@@ -204,6 +204,9 @@ body.menu .dim{opacity:1}
 .wp.glowing{border-color:var(--pink);box-shadow:0 0 18px rgba(255,111,154,.45);animation:pu 1s steps(2) infinite}
 .msg.ok{color:#5dff9e;margin:0 0 6px}
 .bmsg{margin:10px 0 0;font-weight:700;color:var(--gold)}
+.brew{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:10px}.rune{padding:12px 4px 10px;border:2px solid #3a4570;background:#0b1020;color:#e8edff;font:inherit;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:4px;touch-action:manipulation;transition:background .08s,box-shadow .08s}
+.rune i{font-style:normal;font-size:30px;line-height:1;color:var(--c)}.rune small{font-size:10px;letter-spacing:.08em;text-transform:uppercase;color:#8a94bd}.rune.lit{background:var(--c);border-color:#fff;box-shadow:0 0 22px var(--c)}.rune.lit i,.rune.lit small{color:#0b1020}
+.rune.bad{border-color:var(--pink);background:rgba(255,111,154,.3)}.rune:disabled{cursor:default}.rune:not(:disabled):hover{border-color:var(--c)}
 .dodge{margin-top:10px}.dodge .lab{margin:0}.dbar{position:relative;height:26px;border:2px solid #3a4570;background:#070a18;margin:8px 0;cursor:pointer;touch-action:manipulation;overflow:hidden}
 .dz{position:absolute;top:0;bottom:0;background:#f3c45a;box-shadow:0 0 12px #f3c45a}.dm{position:absolute;top:0;bottom:0;width:3px;margin-left:-1px;background:#fff;box-shadow:0 0 6px #fff;left:0}
 .dodge.ok .dbar{border-color:#5dff9e}.dodge.no .dbar{border-color:var(--pink)}.dodge .btn{touch-action:manipulation}
@@ -844,7 +847,7 @@ function beastAttack(dodged){if(!B||B.dead)return;const[a,b2]=B.b.atk;const dmg=
   const land=()=>{if(!B)return;
     if(dodged){const dx=hx+B.dodgeDir*16;addF(dx,hy-20,"DODGED!","#5dff9e",true);G.dodges=(G.dodges||0)+1;burst(dx,hy+8,10,["#e8edff","#a8b4e0"],.8,.01,22);setTimeout(()=>{if(B)B.msg="You slipped past the attack!";view(true)},10);setTimeout(askQ,1000);return}
     G.hp=Math.max(0,G.hp-dmg);B.heroPose="dn0";B.poseT=.45;B.heroDy=8;shake=k==="werewolf"||k==="lion"?7:5;flash=.25;flashC="255,60,80";hitstop=.07;burst(hx,hy,16,["#ff4a5a","#ffffff"],1.4,.03,30);addF(hx,hy-14,`-${dmg}`,"#ff6f9a",true);SFX.hurt();
-    if(G.hp<=0){B.phase="down";view();return}setTimeout(askQ,950)};
+    if(G.hp<=0){B.phase="down";B.rv=G.revives<1?{seq:Array.from({length:6},()=>Math.floor(Math.random()*4)),i:0,st:"ready"}:null;SFX.die();view();return}setTimeout(askQ,950)};
   const claws=(c,n,big)=>{for(let i=0;i<n;i++)fx.push({ty:"slash",x:hx+11,y:hy-11,r:(big?11:8)+i*(big?5:4),a:Math.PI*.78,span:1.55,c,lw:big?4:3,t:-i*.035,dur:.42})};
   if(k==="familiar"){B.lungeY=24;B.lungeX=-4;SFX.slash();setTimeout(()=>{claws("#b06ad0",3,false);burst(hx,hy-4,8,["#6a2a7a","#9a4aaa"],1,.01,24);land()},170)}
   else if(k==="werewolf"){B.lungeY=34;SFX.slash();setTimeout(()=>{SFX.slash();claws("#ff4a5a",3,true);fx.push({ty:"ring",x:hx,y:hy+10,r0:3,r1:22,c:"#ff4a5a",lw:2,t:0,dur:.4});land()},190)}
@@ -856,11 +859,22 @@ function beastAttack(dodged){if(!B||B.dead)return;const[a,b2]=B.b.atk;const dmg=
 function beastDies(){if(!B)return;B.dead=true;B.deadT=0;G.kills++;G.score+=150;SFX.die();const bp=beastAt(B.z),by=bp.y-B.b.H/2;
   for(let i=0;i<70;i++)parts.push({x:bp.x+(Math.random()-.5)*B.b.W*.8,y:by+(Math.random()-.5)*B.b.H*.8,vx:(Math.random()-.5)*.6,vy:-.4-Math.random()*1.2,life:0,max:50+Math.random()*50,c:["#e8edff","#a8b4e0","#ffffff",B.b.boss?"#7fe08a":"#ff6f9a"][i%4],s:Math.random()<.3?2:1});
   addF(bp.x,by-30,"+150","#f3c45a",true);B.phase="won";setTimeout(view,900)}
-function revive(){G.hp=50;G.revives++;G.score=Math.max(0,G.score-200);burst(G.x,G.y-14,30,["#5dff9e","#ffffff"],1.5,.01,40);SFX.coin();askQ()}
+const RUNES=[["☉","Gold","#f3c45a",523],["☽","Silver","#c4d4ff",659],["☿","Mercury","#7fe0ff",784],["♄","Lead","#b4a4e0",392]];
+function rvStart(){if(!B||B.phase!=="down"||!B.rv||B.rv.st!=="ready")return;const rv=B.rv;rv.st="show";view();let i=0;
+  const step=()=>{if(!B||B.rv!==rv)return;if(i>=rv.seq.length){rv.st="input";rv.i=0;view();return}const k=rv.seq[i],b=bt.querySelectorAll(".rune")[k];
+    setTimeout(()=>{if(!B||B.rv!==rv)return;if(b)b.classList.add("lit");tone(RUNES[k][3],.32,"triangle",.05);setTimeout(()=>{if(b)b.classList.remove("lit");i++;step()},400)},140)};
+  setTimeout(step,550)}
+function rvPress(k){if(!B||B.phase!=="down"||!B.rv||B.rv.st!=="input")return;const rv=B.rv,btns=bt.querySelectorAll(".rune"),b=btns[k],l=$("rvl");
+  if(k===rv.seq[rv.i]){rv.i++;tone(RUNES[k][3],.2,"triangle",.05);if(b){b.classList.add("lit");setTimeout(()=>b.classList.remove("lit"),170)}
+    if(rv.i<rv.seq.length){if(l)l.textContent=`Step ${rv.i+1} of ${rv.seq.length}`;return}
+    rv.st="done";G.revives=1;G.rose=true;G.hp=50;btns.forEach(x=>x.disabled=true);if(l){l.textContent="The elixir takes! You rise with 50 HP.";l.style.color="#5dff9e"}
+    burst(G.x,G.y-14,34,["#5dff9e","#ffffff","#f3c45a"],1.6,.01,44);fx.push({ty:"ring",x:G.x,y:G.y,r0:3,r1:30,c:"#5dff9e",lw:3,t:0,dur:.6});addF(G.x,G.y-30,"RISE!","#5dff9e",true);SFX.crit(false);setTimeout(askQ,1300)}
+  else{rv.st="done";G.revives=1;G.rose=false;btns.forEach(x=>x.disabled=true);if(b)b.classList.add("bad");const want=btns[rv.seq[rv.i]];if(want)want.classList.add("lit");
+    tone(220,.5,"sawtooth",.05,0,.5);if(l){l.textContent="The mixture curdles…";l.style.color="var(--pink)"}setTimeout(()=>{if(B)view()},1300)}}
 function onward(){const z=B.z;G.beat[z]=true;B=null;if(z===NZ-1){finishGame();return}S.st="explore";view()}
 function finishGame(fell){G.fell=!!fell;G.score+=G.hp*3;S.st="end";banner=null;view();scrollTo(0,0)}
 function startPos(){G.x=pathX(MH-5)*TS+8;G.y=(MH-4)*TS}
-function begin(){ac();SFX.start();Object.assign(G,{fell:false,dodges:0,dir:"up",hp:100,score:0,sparksGot:0,correct:0,asked:0,crits:0,kills:0,revives:0,walk:0,moving:false,zone:0,beat:[false,false,false,false,false,false]});startPos();
+function begin(){ac();SFX.start();Object.assign(G,{fell:false,dodges:0,rose:false,dir:"up",hp:100,score:0,sparksGot:0,correct:0,asked:0,crits:0,kills:0,revives:0,walk:0,moving:false,zone:0,beat:[false,false,false,false,false,false]});startPos();
   for(const s of MAP.sparks)s.got=false;for(const e of MAP.elix)e.got=false;for(const k in SPOOL)delete SPOOL[k];
   B=null;S.posted=false;myScore=null;myId=null;S.st="explore";banner={a:"STAGE I",b:ZONES[0].n.toUpperCase(),t:0,dur:2.6};view();scrollTo(0,0)}
 /* ---------- sounds for this game ---------- */
@@ -872,7 +886,7 @@ Object.assign(SFX,{step:()=>tone(90+Math.random()*30,.03,"triangle",.03),coin:()
 const KM={arrowup:"u",w:"u",arrowdown:"d",s:"d",arrowleft:"l",a:"l",arrowright:"r",d:"r"};
 addEventListener("keydown",e=>{if(e.target.tagName==="INPUT")return;const k=e.key.toLowerCase();
   if(S.st==="explore"&&KM[k]){keys[KM[k]]=true;e.preventDefault()}
-  if(S.st==="battle"&&B){if(B.phase==="dodge"&&(k===" "||k==="enter")){e.preventDefault();dodgePress()}else if(B.phase==="q"&&/^[1-4]$/.test(k))answer(+k-1);else if(B.phase==="pick"){const avail=WEAP.filter(x=>!x.boss||B.b.boss);const n=+k;if(n>=1&&n<=avail.length)strike(avail[n-1].k)}else if(B.phase==="intro"&&(k==="enter"||k===" ")){e.preventDefault();askQ()}else if(B.phase==="won"&&(k==="enter"||k===" ")){e.preventDefault();onward()}}
+  if(S.st==="battle"&&B){if(B.phase==="down"&&B.rv){if(k==="enter"&&B.rv.st==="ready"){e.preventDefault();rvStart()}else if(/^[1-4]$/.test(k))rvPress(+k-1)}else if(B.phase==="dodge"&&(k===" "||k==="enter")){e.preventDefault();dodgePress()}else if(B.phase==="q"&&/^[1-4]$/.test(k))answer(+k-1);else if(B.phase==="pick"){const avail=WEAP.filter(x=>!x.boss||B.b.boss);const n=+k;if(n>=1&&n<=avail.length)strike(avail[n-1].k)}else if(B.phase==="intro"&&(k==="enter"||k===" ")){e.preventDefault();askQ()}else if(B.phase==="won"&&(k==="enter"||k===" ")){e.preventDefault();onward()}}
   if(S.st==="intro"&&k==="enter"&&e.target===document.body){e.preventDefault();begin()}});
 addEventListener("keyup",e=>{const k=KM[e.key.toLowerCase()];if(k)keys[k]=false});
 addEventListener("blur",()=>{for(const k in keys)keys[k]=false});
@@ -892,7 +906,7 @@ function view(soft){
   if(S.st==="intro"){bt.innerHTML="";bt.style.display="none";
     ui.innerHTML=`${header()}
     <p class="lab">6 beasts · 6 lands · about 5 minutes</p>
-    <p class="lede">Explore from the village to the alchemist's tower, gathering quintessence sparks. Six beasts from our readings guard the gates. Answer a question to strike, then pick the weapon the lore says the beast fears. Get one wrong and the beast attacks: tap DODGE at the perfect moment to take no damage. Health is scarce: only two elixirs lie hidden on the map, and you carry one emergency revive.</p>
+    <p class="lede">Explore from the village to the alchemist's tower, gathering quintessence sparks. Six beasts from our readings guard the gates. Answer a question to strike, then pick the weapon the lore says the beast fears. Get one wrong and the beast attacks: tap DODGE at the perfect moment to take no damage. Health is scarce: only two elixirs lie hidden on the map. If you fall, you get one chance to rise by brewing a last elixir from memory.</p>
     <div class="panel" id="roomP">${roomPanel()}</div>
     <div class="panel"><p class="lab" style="margin:0 0 10px">Choose your hunter</p><div class="picks">${CK.map(k=>`<button class="pick" data-k="${k}" aria-pressed="${k===S.ch}"><canvas width="${SW}" height="${SH}"></canvas><b>${CH[k].n}</b><small>${CH[k].l}</small></button>`).join("")}</div></div>
     <div class="panel"><p class="lab" style="margin:0 0 10px">The bestiary</p><div class="bestrow">${BK.map(k=>`<div>${portrait(k,2)}<small>${esc(BEASTS[k].n)}</small></div>`).join("")}</div></div>
@@ -917,13 +931,16 @@ function view(soft){
     if(B.phase==="anim"){if(B.q&&B.lastPick!=null&&$("qf")){bt.querySelectorAll(".opt").forEach(x=>{const o=B.q.o[+x.dataset.i];x.disabled=true;if(o===B.q.ans)x.classList.add("right");else if(+x.dataset.i===B.lastPick)x.classList.add("wrong")})}
       if(bt.querySelector(".weaps"))bt.querySelectorAll(".wp").forEach(x=>x.disabled=true);
       const m=bt.querySelector(".bmsg");if(m)m.textContent=B.msg;else if(B.msg)bt.insertAdjacentHTML("beforeend",`<p class="bmsg">${esc(B.msg)}</p>`);return}
-    if(B.phase==="down"){const bn=esc(b.n.startsWith("The ")?b.n:"The "+b.n);if(G.revives<1){bt.innerHTML=`<h3 style="color:var(--pink);margin:0">You fall to your knees…</h3><p class="lore">${bn} stands over you. You carry one emergency elixir: drink it to rise with 50 HP (costs 200 points). There won't be another.</p><div class="row"><button class="btn sm" id="rv">DRINK & RISE ▶</button></div>`;$("rv").onclick=revive}else{bt.innerHTML=`<h3 style="color:var(--pink);margin:0">The hunt ends here.</h3><p class="lore">${bn} has bested you, and your last elixir is gone. Your score stands.</p><div class="row"><button class="btn sm" id="fo">SEE YOUR RESULTS ▶</button></div>`;$("fo").onclick=()=>{B=null;finishGame(true)}}return}
+    if(B.phase==="down"){const bn=esc(b.n.startsWith("The ")?b.n:"The "+b.n);
+      if(G.revives<1&&B.rv){const rv=B.rv;bt.innerHTML=`<h3 style="color:var(--pink);margin:0">You fall to your knees…</h3><p class="lore">${bn} stands over you. One chance remains: brew a last elixir. Watch the order in which the four metals glow, then touch them in the same order. Get one wrong and the hunt is over.</p><p class="lab p" id="rvl" style="margin:8px 0 0">${rv.st==="ready"?`${rv.seq.length} steps · one try`:rv.st==="show"?"Watch closely…":`Step ${rv.i+1} of ${rv.seq.length}`}</p><div class="brew">${RUNES.map((r,i)=>`<button class="rune" data-i="${i}" style="--c:${r[2]}" ${rv.st==="input"?"":"disabled"}><i>${r[0]}</i><small>${i+1} · ${r[1]}</small></button>`).join("")}</div>${rv.st==="ready"?`<div class="row" style="margin-top:12px"><button class="btn sm" id="rvs">BEGIN BREWING ▶</button><span class="lab">Enter</span></div>`:""}`;
+        bt.querySelectorAll(".rune").forEach(x=>x.addEventListener("pointerdown",e=>{e.preventDefault();rvPress(+x.dataset.i)}));const s=$("rvs");if(s){s.onclick=rvStart;s.focus({preventScroll:true})}return}
+      bt.innerHTML=`<h3 style="color:var(--pink);margin:0">The hunt ends here.</h3><p class="lore">${bn} has bested you${G.revives?", and your last elixir failed":""}. Your score stands.</p><div class="row"><button class="btn sm" id="fo">SEE YOUR RESULTS ▶</button></div>`;$("fo").onclick=()=>{B=null;finishGame(true)};return}
     if(B.phase==="won"){bt.innerHTML=`<div class="bcard"><div class="bport">${portrait(B.k,2)}</div><div><p class="lab g" style="margin:0">Beast defeated · +150</p><h3>${esc(b.n)}</h3><p class="lore">Its weakness: <b>${esc(WEAP.find(x=>x.k===b.weak).n)}</b>. ${B.critsHere?`You found it ${B.critsHere} ${B.critsHere===1?"time":"times"}.`:"You never found it, but you prevailed."} ${B.z<NZ-1?"The gate is open.":""}</p><div class="row"><button class="btn sm" id="nx">${B.z===NZ-1?"COMPLETE THE GREAT WORK ▶":"ONWARD ▶"}</button><span class="lab">Enter</span></div></div></div>`;paintPorts(bt);$("nx").onclick=onward;$("nx").focus({preventScroll:true});return}}
   if(S.st==="end"){bt.style.display="none";const pct=G.asked?Math.round(G.correct/G.asked*100):0;
     ui.innerHTML=`${header(true)}<p class="lab c">${G.fell?`Fallen in ${esc(ZONES[G.zone].n)}`:"The Great Work is complete"}</p>
     <div class="row" style="align-items:flex-end;gap:18px"><p class="big">${G.score}</p><div><p class="lab c" style="margin:0">points</p><p class="lab p" style="margin:4px 0 0">${G.kills}/6 beasts slain</p></div></div>
     ${ROOM?`<div class="logbox" id="lbBox" style="padding-bottom:12px"><p class="lab">Posting your score…</p></div>`:""}
-    <div class="stats">${[["Questions right",`${G.correct}/${G.asked} (${pct}%)`],["Critical hits",G.crits],["Sparks found",`${G.sparksGot}/${MAP.sparks.length}`],["HP left",`${G.hp} (+${G.hp*3})`],["Revive used",G.revives?"Yes":"No"]].map(([a,b])=>`<div><span class="lab">${a}</span><b>${b}</b></div>`).join("")}</div>
+    <div class="stats">${[["Questions right",`${G.correct}/${G.asked} (${pct}%)`],["Critical hits",G.crits],["Sparks found",`${G.sparksGot}/${MAP.sparks.length}`],["HP left",`${G.hp} (+${G.hp*3})`],["Last elixir",G.revives?(G.rose?"Rose again":"Failed"):"Not needed"]].map(([a,b])=>`<div><span class="lab">${a}</span><b>${b}</b></div>`).join("")}</div>
     <div class="panel"><p class="lab" style="margin:0 0 10px">Your bestiary</p><div class="bestrow">${BK.map(k=>`<div>${portrait(k,2)}<small>${esc(BEASTS[k].n)}</small><small class="wk">${esc(WEAP.find(x=>x.k===BEASTS[k].weak).n)}</small></div>`).join("")}</div></div>
     <div class="row"><button class="btn" id="ag">HUNT AGAIN</button><button class="btn sm" id="cp">COPY RESULT</button><span class="lab c" id="cpm"></span></div>`;
     paintPorts(ui);if(ROOM){if(S.posted)renderLB();else postScore()}
