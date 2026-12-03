@@ -822,7 +822,7 @@ function battleTick(dt){if(B.hitT>0)B.hitT-=dt;if(B.poseT>0)B.poseT-=dt;B.lungeX
 function askQ(){if(!B)return;B.phase="q";B.q=nextQ(B.b.qs);B.qT=QT;B.msg="";view()}
 function answer(i){if(!B||B.phase!=="q")return;const ok=i>=0&&B.q.o[i]===B.q.ans;G.asked++;B.lastPick=i;
   if(ok){G.correct++;G.score+=20;SFX.tick();B.phase="pick";B.msg="Correct! Choose your weapon.";view()}
-  else{B.phase="dodge";B.msg=i<0?`Too slow! The answer was “${B.q.ans}.”`:`Wrong. The answer was “${B.q.ans}.”`;B.dg={t:-.6,dur:.75,z0:.42+Math.random()*.46,zw:.04,res:null};SFX.growl();view()}}
+  else{B.phase="dodge";B.msg=i<0?`Too slow! The answer was “${B.q.ans}.”`:`Wrong. The answer was “${B.q.ans}.”`;B.dg={t:-.6,dur:.75,z0:.42+Math.random()*.48,zw:.028,res:null};SFX.growl();view()}}
 function dodgePress(){if(!B||B.phase!=="dodge"||!B.dg||B.dg.res!=null||B.dg.t<0)return;const d=B.dg,pp=d.t/d.dur;const ok=pp>=d.z0&&pp<=d.z0+d.zw;resolveDodge(ok,ok?"Dodged!":pp<d.z0?"Too early!":"Too late!")}
 function resolveDodge(ok,label){const d=B.dg;d.res=ok;B.phase="anim";const el=$("dg");if(el){el.classList.add(ok?"ok":"no");const l=el.querySelector(".lab");if(l)l.textContent=label;const bb=el.querySelector(".btn");if(bb)bb.disabled=true}setTimeout(()=>beastAttack(ok),ok?60:160)}
 function strike(k){if(!B||B.phase!=="pick")return;B.phase="anim";view(true);const weak=k===B.b.weak,boss=B.b.boss;const dmg=weak?(boss?70:60):(boss?10:25);
