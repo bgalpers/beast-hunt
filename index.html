@@ -367,16 +367,16 @@ async function postScore(){if(!ROOM||S.posted)return;S.posted=true;myScore=G.sco
   catch(e){const b=$("lbBox");if(b)b.innerHTML=`<p class="msg">${esc(OFF)}</p>`}}
 function bestPer(){const m=new Map();for(const p of plays){const k=p.name.trim().toLowerCase();const c=m.get(k);if(!c||p.score>c.score||(p.score===c.score&&p.id===myId))m.set(k,p)}return [...m.values()].sort((a,b)=>b.score-a.score||a.created_at.localeCompare(b.created_at))}
 function distSVG(scores,mine){const W2=600,H2=180,L=12,Rr=12,T2=26,B2=30,iw=W2-L-Rr,ih=H2-T2-B2,x=s=>L+s/MAX*iw;
-  const n=scores.length,mean=scores.reduce((a,b)=>a+b,0)/Math.max(1,n),sd=Math.sqrt(scores.reduce((a,b)=>a+(b-mean)**2,0)/Math.max(1,n));const bw=Math.max(32,1.06*(sd||60)*Math.pow(Math.max(1,n),-.2));
+  const n=scores.length,mean=scores.reduce((a,b)=>a+b,0)/Math.max(1,n),sd=Math.sqrt(scores.reduce((a,b)=>a+(b-mean)**2,0)/Math.max(1,n));const bw=Math.min(140,Math.max(60,1.06*(sd||60)*Math.pow(Math.max(1,n),-.2)));
   const ys=[];for(let s=0;s<=MAX;s+=5){let v=0;for(const q of scores)v+=Math.exp(-.5*((s-q)/bw)**2);ys.push([s,v])}const mx=Math.max(...ys.map(a=>a[1]),1e-6);const yy=v=>T2+ih-(v/mx)*ih;
   const line=ys.map(([s,v],i)=>`${i?"L":"M"}${x(s).toFixed(1)} ${yy(v).toFixed(1)}`).join(" ");
   let g=`<svg viewBox="0 0 ${W2} ${H2}" width="100%" style="display:block;overflow:visible" role="img" aria-label="Distribution of scores in this room">
   <defs><linearGradient id="kd" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#5fd4ff" stop-opacity=".55"/><stop offset="1" stop-color="#5fd4ff" stop-opacity=".04"/></linearGradient></defs>
   <path d="${line} L${x(MAX)} ${T2+ih} L${x(0)} ${T2+ih}Z" fill="url(#kd)"/><path d="${line}" fill="none" stroke="#7fe0ff" stroke-width="2"/>
   <line x1="${L}" y1="${T2+ih}" x2="${W2-Rr}" y2="${T2+ih}" stroke="#3a4570"/>`;
-  for(let s=0;s<=MAX;s+=100)g+=`<line x1="${x(s)}" y1="${T2+ih}" x2="${x(s)}" y2="${T2+ih+5}" stroke="#4f5b86"/><text x="${x(s)}" y="${H2-8}" text-anchor="middle" font-family="Silkscreen,monospace" font-size="11" fill="#6f7aa3">${s}</text>`;
-  for(const q of scores)g+=`<rect x="${(x(q)-1).toFixed(1)}" y="${T2+ih-7}" width="2" height="7" fill="#e8edff" opacity=".7"/>`;
-  if(mine!=null){let v=0;for(const q of scores)v+=Math.exp(-.5*((mine-q)/bw)**2);const cy=yy(v),cxp=x(mine);g+=`<line x1="${cxp}" y1="${T2+ih}" x2="${cxp}" y2="${cy}" stroke="#ff6f9a" stroke-width="2"/><circle cx="${cxp}" cy="${cy}" r="5" fill="#ff6f9a" stroke="#0b1020" stroke-width="2"/><text x="${Math.min(W2-24,Math.max(24,cxp))}" y="${T2+ih+20}" text-anchor="middle" font-family="Silkscreen,monospace" font-size="12" fill="#ff6f9a" letter-spacing="2">YOU</text>`}
+  for(let s=0;s<=MAX;s+=200){const lab=s%400===0;g+=`<line x1="${x(s)}" y1="${T2+ih}" x2="${x(s)}" y2="${T2+ih+(lab?6:3)}" stroke="#4f5b86"/>`+(lab?`<text x="${x(s)}" y="${H2-8}" text-anchor="${s===0?"start":s===MAX?"end":"middle"}" font-family="Silkscreen,monospace" font-size="11" fill="#6f7aa3">${s}</text>`:"")}
+  for(const q of scores)g+=`<circle cx="${x(q).toFixed(1)}" cy="${T2+ih}" r="3.5" fill="#e8edff" stroke="#0b1020" stroke-width="1.5"/>`;
+  if(mine!=null){let v=0;for(const q of scores)v+=Math.exp(-.5*((mine-q)/bw)**2);const cy=yy(v),cxp=x(mine);g+=`<line x1="${cxp}" y1="${T2+ih}" x2="${cxp}" y2="${cy}" stroke="#ff6f9a" stroke-width="2"/><circle cx="${cxp}" cy="${cy}" r="5" fill="#ff6f9a" stroke="#0b1020" stroke-width="2"/><text x="${Math.min(W2-24,Math.max(24,cxp))}" y="${Math.max(12,cy-12)}" text-anchor="middle" font-family="Silkscreen,monospace" font-size="12" fill="#ff6f9a" letter-spacing="2">YOU</text>`}
   return g+"</svg>"}
 const tierRow=t=>`<span class="trow txt">${t&&t.length>=3?`${t[0]}/6 beasts · ${t[1]}% · ${t[2]} crits`:""}</span>`;
 function lbRows(list,max){return `<ol class="lb">${list.slice(0,max).map((p,i)=>{const me=NAME&&p.name.trim().toLowerCase()===NAME.trim().toLowerCase();return `<li class="${me?"me":""}"><b class="rk">${i+1}</b><span class="nm">${esc(p.name)}${CH[p.climber]?`<small>${esc(CH[p.climber].n)}</small>`:""}</span>${tierRow(p.tiers)}<b class="sc">${p.score}</b></li>`}).join("")}</ol>`}
