@@ -842,7 +842,7 @@ function beastAttack(dodged){if(!B||B.dead)return;const[a,b2]=B.b.atk;const dmg=
   const hx=G.x,hy=G.y-14,bp=beastAt(B.z),k=B.k;
   if(dodged){B.dodgeT=.55;B.dodgeDir=Math.random()<.5?-1:1;B.heroPose="side";B.poseT=.55;SFX.whoosh()}
   const land=()=>{if(!B)return;
-    if(dodged){const dx=hx+B.dodgeDir*16;addF(dx,hy-20,"DODGED!","#5dff9e",true);addF(dx,hy-6,"+25","#f3c45a");G.score+=25;G.dodges=(G.dodges||0)+1;burst(dx,hy+8,10,["#e8edff","#a8b4e0"],.8,.01,22);setTimeout(()=>{if(B)B.msg="You slipped past the attack!";view(true)},10);setTimeout(askQ,1000);return}
+    if(dodged){const dx=hx+B.dodgeDir*16;addF(dx,hy-20,"DODGED!","#5dff9e",true);G.dodges=(G.dodges||0)+1;burst(dx,hy+8,10,["#e8edff","#a8b4e0"],.8,.01,22);setTimeout(()=>{if(B)B.msg="You slipped past the attack!";view(true)},10);setTimeout(askQ,1000);return}
     G.hp=Math.max(0,G.hp-dmg);B.heroPose="dn0";B.poseT=.45;B.heroDy=8;shake=k==="werewolf"||k==="lion"?7:5;flash=.25;flashC="255,60,80";hitstop=.07;burst(hx,hy,16,["#ff4a5a","#ffffff"],1.4,.03,30);addF(hx,hy-14,`-${dmg}`,"#ff6f9a",true);SFX.hurt();
     if(G.hp<=0){B.phase="down";view();return}setTimeout(askQ,950)};
   const claws=(c,n,big)=>{for(let i=0;i<n;i++)fx.push({ty:"slash",x:hx+11,y:hy-11,r:(big?11:8)+i*(big?5:4),a:Math.PI*.78,span:1.55,c,lw:big?4:3,t:-i*.035,dur:.42})};
@@ -892,7 +892,7 @@ function view(soft){
   if(S.st==="intro"){bt.innerHTML="";bt.style.display="none";
     ui.innerHTML=`${header()}
     <p class="lab">6 beasts · 6 lands · about 5 minutes</p>
-    <p class="lede">Explore from the village to the alchemist's tower, gathering quintessence sparks. Six beasts from our readings guard the gates. Answer a question to strike, then pick the weapon the lore says the beast fears. Get one wrong and the beast attacks: tap DODGE at the perfect moment to slip past it. Health is scarce: only two elixirs lie hidden on the map, and you carry one emergency revive.</p>
+    <p class="lede">Explore from the village to the alchemist's tower, gathering quintessence sparks. Six beasts from our readings guard the gates. Answer a question to strike, then pick the weapon the lore says the beast fears. Get one wrong and the beast attacks: tap DODGE at the perfect moment to take no damage. Health is scarce: only two elixirs lie hidden on the map, and you carry one emergency revive.</p>
     <div class="panel" id="roomP">${roomPanel()}</div>
     <div class="panel"><p class="lab" style="margin:0 0 10px">Choose your hunter</p><div class="picks">${CK.map(k=>`<button class="pick" data-k="${k}" aria-pressed="${k===S.ch}"><canvas width="${SW}" height="${SH}"></canvas><b>${CH[k].n}</b><small>${CH[k].l}</small></button>`).join("")}</div></div>
     <div class="panel"><p class="lab" style="margin:0 0 10px">The bestiary</p><div class="bestrow">${BK.map(k=>`<div>${portrait(k,2)}<small>${esc(BEASTS[k].n)}</small></div>`).join("")}</div></div>
